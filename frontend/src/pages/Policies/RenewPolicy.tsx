@@ -105,13 +105,22 @@ export default function RenewPolicy() {
               </div>
             </div>
             
-            <form onSubmit={(e) => { e.preventDefault(); renewMutation.mutate({ start_date: startDate }); }} className="pt-4 border-t border-brand-200 dark:border-brand-800">
+            <form onSubmit={(e) => { 
+              e.preventDefault(); 
+              const today = new Date().toISOString().split('T')[0];
+              if (startDate < today) {
+                toast.error('Renewal start date cannot be in the past');
+                return;
+              }
+              renewMutation.mutate({ start_date: startDate }); 
+            }} className="pt-4 border-t border-brand-200 dark:border-brand-800">
               <div className="flex items-end gap-4">
                 <div className="flex-1 space-y-1.5">
                   <label className="text-sm font-medium text-slate-700 dark:text-slate-300">New Start Date</label>
                   <input
                     type="date"
                     value={startDate}
+                    min={new Date().toISOString().split('T')[0]}
                     onChange={e => setStartDate(e.target.value)}
                     className="input bg-white dark:bg-slate-900"
                     required
