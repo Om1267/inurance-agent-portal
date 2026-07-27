@@ -4,6 +4,7 @@ import { useQuery, useMutation } from '@tanstack/react-query';
 import { ShieldAlert, Save, Loader2 } from 'lucide-react';
 import api from '../../services/api';
 import toast from 'react-hot-toast';
+import { formatCurrency } from '../../lib/utils';
 
 export default function NewClaim() {
   const navigate = useNavigate();
@@ -45,9 +46,14 @@ export default function NewClaim() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const amt = parseFloat(formData.amount);
+    if (policyData && amt > policyData.remaining_sum_insured) {
+      toast.error(`Claim amount exceeds remaining sum insured (${formatCurrency(policyData.remaining_sum_insured)})`);
+      return;
+    }
     createClaimMutation.mutate({
       ...formData,
-      amount: parseFloat(formData.amount),
+      amount: amt,
     });
   };
 
@@ -135,6 +141,11 @@ export default function NewClaim() {
                 min="1"
                 required
               />
+              {policyData && (
+                <p className="text-xs text-slate-500 mt-1">
+                  Remaining Sum Insured: <span className="font-semibold text-brand-600">{formatCurrency(policyData.remaining_sum_insured)}</span>
+                </p>
+              )}
             </div>
             <div className="space-y-1.5">
               <label className="text-sm font-medium">Incident Date *</label>
