@@ -77,6 +77,11 @@ export default function NewPolicy() {
 
   const handleStep4Submit = (e: React.FormEvent) => {
     e.preventDefault();
+    const today = new Date().toISOString().split('T')[0];
+    if (startDate < today) {
+      toast.error('Policy start date cannot be in the past');
+      return;
+    }
     createPolicyMutation.mutate({
       company: selectedCompany,
       sum_insured: sumInsured,
@@ -316,6 +321,7 @@ export default function NewPolicy() {
                   <input
                     type="date"
                     value={startDate}
+                    min={new Date().toISOString().split('T')[0]}
                     onChange={e => setStartDate(e.target.value)}
                     className="input"
                     required
