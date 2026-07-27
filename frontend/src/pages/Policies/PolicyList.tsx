@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   Plus, Search, Filter, Download, FileText, RefreshCw,
-  ChevronLeft, ChevronRight, Eye, RotateCcw, Trash2
+  ChevronLeft, ChevronRight, Eye, RotateCcw, Trash2, XCircle
 } from 'lucide-react';
 import api from '../../services/api';
 import { formatCurrency, formatDate, getStatusColor, daysUntil } from '../../lib/utils';
@@ -54,6 +54,14 @@ export default function PolicyList() {
   const policies = data?.items || [];
   const total = data?.total || 0;
   const pages = data?.pages || 1;
+
+  const handleClearFilters = () => {
+    setSearch('');
+    setCompany('');
+    setStatus('');
+    setPage(1);
+    toast.success('Filters cleared');
+  };
 
   return (
     <div className="space-y-6">
@@ -115,6 +123,15 @@ export default function PolicyList() {
         <button onClick={() => refetch()} className="btn-ghost text-sm" id="refresh-policies">
           <RefreshCw className="w-4 h-4" />
         </button>
+        {(search || company || status) && (
+          <button
+            onClick={handleClearFilters}
+            className="btn-ghost text-sm text-red-500 hover:text-red-600 flex items-center gap-1"
+            id="clear-policies-filters"
+          >
+            <XCircle className="w-4 h-4" /> Clear
+          </button>
+        )}
       </div>
 
       {/* Table */}
