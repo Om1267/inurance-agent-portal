@@ -43,3 +43,13 @@ def unread_count():
     user = get_current_user()
     count = NotificationModel.unread_count(user.get("id", ""))
     return success_response({"unread_count": count})
+
+
+@notifications_bp.route("/<notif_id>", methods=["DELETE"])
+@auth_required
+def delete_notification(notif_id: str):
+    success = NotificationModel.delete(notif_id)
+    if not success:
+        return error_response("Notification not found or could not be deleted", 404)
+    return success_response(message="Notification deleted successfully")
+

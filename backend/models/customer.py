@@ -174,3 +174,12 @@ class NotificationModel:
     @classmethod
     def unread_count(cls, user_id: str) -> int:
         return cls._col().count_documents({"user_id": user_id, "is_read": False})
+
+    @classmethod
+    def delete(cls, notif_id: str) -> bool:
+        try:
+            result = cls._col().delete_one({"_id": ObjectId(notif_id)})
+            return result.deleted_count > 0
+        except Exception:
+            return False
+

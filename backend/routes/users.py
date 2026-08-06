@@ -16,7 +16,6 @@ users_bp = Blueprint("users", __name__, url_prefix="/api/v1/users")
 @users_bp.route("", methods=["GET"])
 @manager_or_admin_required
 def list_users():
-    from flask import request
     page = int(request.args.get("page", 1))
     limit = int(request.args.get("limit", 20))
     role = request.args.get("role", "")
@@ -25,6 +24,13 @@ def list_users():
         query["role"] = role
     result = UserModel.find_all(query, page, limit)
     return success_response(result)
+
+
+@users_bp.route("/roles", methods=["GET"])
+@manager_or_admin_required
+def get_roles():
+    """Get all user roles."""
+    return success_response({"roles": UserModel.ROLES})
 
 
 @users_bp.route("", methods=["POST"])
@@ -80,3 +86,4 @@ def delete_user(user_id: str):
     current = get_current_user()
     AuditModel.log("delete", "user", user_id, current.get("id"), current.get("email"))
     return success_response(message="User deleted")
+
