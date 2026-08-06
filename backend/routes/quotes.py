@@ -84,3 +84,11 @@ def get_available_si():
     si_list = db["icici_quotes"].distinct("si")
     si_list.sort()
     return success_response({"sum_insured_options": si_list})
+
+
+@quotes_bp.route("/companies", methods=["GET"])
+@auth_required
+def get_supported_companies():
+    """Return list of supported insurance companies."""
+    return success_response({"companies": COMPANIES})
+
